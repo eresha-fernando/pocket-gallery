@@ -2,18 +2,20 @@
 import { router } from "expo-router";
 // Import React state management
 import { useState } from "react";
+import { Alert } from "react-native";
+import { saveFavourite } from "../../../db/favourites";
 // Import React Native components
 import {
-    ActivityIndicator,
-    FlatList,
-    Image,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 
 // Import the custom hook for searching museum artworks
@@ -41,6 +43,25 @@ export default function Index() {
     setHasSearched(true);
     search(query.trim());
   }
+
+  async function handleSaveFavourite() {
+    if (!selectedArtwork) return;
+
+    try {
+      await saveFavourite(selectedArtwork);
+
+      Alert.alert(
+        "Success",
+        "Artwork saved to your favourites!"
+      );
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        "Could not save this artwork."
+      );
+    }
+  }
+
   const [selectedArtwork, setSelectedArtwork] =   useState<(typeof items)[number] | null>(null);
 
   return (
@@ -202,6 +223,15 @@ export default function Index() {
 
                 <Text style={styles.modalCreator}>
                   {selectedArtwork.creator ?? "Artist unknown"}
+                  <Pressable
+                    style={styles.searchButton}
+                    onPress={handleSaveFavourite}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.searchButtonText}>
+                      ♡ Save to Favourites
+                    </Text>
+                  </Pressable>
                 </Text>
               </ScrollView>
             )}
@@ -217,7 +247,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    paddingTop: 20,
+    paddingTop: 40,
     backgroundColor: "#F8F4EA",
   },
   title: {
