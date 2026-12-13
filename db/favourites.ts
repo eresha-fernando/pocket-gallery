@@ -6,7 +6,9 @@ import { favourites } from "./schema";
 
 // Save an artwork
 export async function saveFavourite(artwork: Artwork) {
-  await db.insert(favourites)
+  const database = await db;
+
+  await database.insert(favourites)
     .values({
       id: artwork.id,
       title: artwork.title,
@@ -18,11 +20,15 @@ export async function saveFavourite(artwork: Artwork) {
 
 // Get all favourite artworks
 export async function getFavourites() {
-  return await db.select().from(favourites);
+  const database = await db;
+
+  return await database.select().from(favourites);
 }
 
 // Delete a favourite artwork
 export async function deleteFavourite(id: number) {
-  await db.delete(favourites)
+  const database = await db;
+
+  await database.delete(favourites)
     .where(eq(favourites.id, id));
 }

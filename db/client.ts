@@ -4,18 +4,32 @@ import * as SQLite from "expo-sqlite";
 
 import * as schema from "./schema";
 
-const sqlite = SQLite.openDatabaseSync("pocket-gallery.db");
+// Open one shared database connection asynchronously
+const sqlitePromise = SQLite.openDatabaseAsync("pocket-gallery.db");
 
-export const db = drizzle(sqlite, { schema });
+// Create the Drizzle database after SQLite is ready
+export const db = sqlitePromise.then((sqlite) =>
+  drizzle(sqlite, { schema })
+);
 
 
-export function initializeDatabase() {
-  sqlite.execSync(`
+// Initialise the database tables
+export async function initializeDatabase() {
+  const sqlite = await sqlitePromise;
+
+  await sqlite.execAsync(`
     CREATE TABLE IF NOT EXISTS favourites (
       id INTEGER PRIMARY KEY NOT NULL,
       title TEXT NOT NULL,
       creator TEXT,
       image_url TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS settings (
+      id INTEGER PRIMARY KEY NOT NULL,
+      high_contrast INTEGER NOT NULL DEFAULT 0,
+      data_saver INTEGER NOT NULL DEFAULT 0
+    );
   `);
 }
+
