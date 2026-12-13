@@ -19,6 +19,8 @@ export function useMuseumSearch() {
       setLoading(true);
       setError(null);
       setCurrentQuery(query);
+      setItems([]);
+      setTotal(0);
       setSkip(0);
 
       const result = await searchArtworks(query, 0, PAGE_SIZE);
@@ -59,6 +61,14 @@ export function useMuseumSearch() {
     }
   }
 
+  async function retry() {
+    if (skip > 0) {
+      await loadMore();
+    } else if (currentQuery) {
+      await search(currentQuery);
+    }
+  }
+
   return {
     items,
     loading,
@@ -66,6 +76,7 @@ export function useMuseumSearch() {
     total,
     search,
     loadMore,
+    retry,
     hasMore: skip < total,
   };
 }

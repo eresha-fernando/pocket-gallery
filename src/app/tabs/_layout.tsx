@@ -57,6 +57,13 @@ export default function TabLayout() {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="category-results"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

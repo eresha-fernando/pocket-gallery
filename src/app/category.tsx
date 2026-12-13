@@ -1,16 +1,16 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    FlatList,
-    Image,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View
+  ActivityIndicator, Alert, FlatList,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
 } from "react-native";
+import { saveFavourite } from "../../db/favourites";
 
 import { useMuseumSearch } from "../hooks/useMuseumSearch";
 
@@ -29,6 +29,24 @@ export default function CategoryScreen() {
 
   const [selectedArtwork, setSelectedArtwork] =
   useState<(typeof items)[number] | null>(null);
+
+  async function handleSaveFavourite() {
+    if (!selectedArtwork) return;
+
+    try {
+      await saveFavourite(selectedArtwork);
+
+      Alert.alert(
+        "Success",
+        "Artwork saved to your favourites!"
+      );
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        "Could not save this artwork."
+      );
+    }
+  }
 
   // Search when the category screen opens
   useEffect(() => {
@@ -102,8 +120,17 @@ export default function CategoryScreen() {
                         </Text>
 
                         <Text style={styles.modalCreator}>
-                        {selectedArtwork.creator ?? "Artist unknown"}
+                          {selectedArtwork.creator ?? "Artist unknown"}
                         </Text>
+
+                        <Pressable
+                          style={styles.searchButton}
+                          onPress={handleSaveFavourite}
+                        >
+                          <Text style={styles.searchButtonText}>
+                            ♡ Save to Favourites
+                          </Text>
+                        </Pressable>
                     </ScrollView>
                     )}
                 </View>
@@ -188,5 +215,18 @@ modalCreator: {
   color: "#666666",
   marginTop: 8,
   marginBottom: 15,
+},
+searchButton: {
+  backgroundColor: "#76543B",
+  padding: 14,
+  borderRadius: 10,
+  alignItems: "center",
+  marginTop: 10,
+},
+
+searchButtonText: {
+  color: "#FFFFFF",
+  fontSize: 17,
+  fontWeight: "bold",
 },
 });
